@@ -3,6 +3,7 @@ import api from '../utils/api';
 import Navbar from '../components/Navbar';
 import { useNavigate } from 'react-router-dom';
 
+
 const Dashboard = () => {
   const [query, setQuery] = useState('');
   const [searchType, setSearchType] = useState('name');
@@ -10,6 +11,7 @@ const Dashboard = () => {
   const [results, setResults] = useState([]);
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
+ 
 
   // Load personal contacts on mount
   useEffect(() => {

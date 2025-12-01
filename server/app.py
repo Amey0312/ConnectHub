@@ -34,6 +34,11 @@ def create_app(config_name='default'):
     # Initialize JWT Manager for handling Authentication tokens
     jwt = JWTManager(app)
 
+    # CONFIG FOR UPLOADS
+    UPLOAD_FOLDER = os.path.join(app.root_path, 'static/uploads')
+    os.makedirs(UPLOAD_FOLDER, exist_ok=True) # Create folder if not exists
+    app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
+    
     # 3. Register Blueprints
     # This connects the routes defined in routes.py to the main app
     app.register_blueprint(main_bp)

@@ -18,7 +18,7 @@ class User(db.Model):
     # User cannot login until this is True [cite: 11]
     is_verified = db.Column(db.Boolean, default=False)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
-
+    profile_image = db.Column(db.String(120), nullable=True, default='default.png')
     # Relationships
     contacts = db.relationship('Contact', backref='owner', lazy=True)
     spam_reports = db.relationship('SpamReport', backref='reporter', lazy=True)
@@ -30,7 +30,8 @@ class User(db.Model):
             "phone_number": self.phone_number,
             "email": self.email,
             "city": self.city,
-            "country": self.country
+            "country": self.country,
+            "profile_image": f"http://localhost:5000/static/uploads/{self.profile_image}" if self.profile_image else None
         }
 
 class Contact(db.Model):
