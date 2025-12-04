@@ -26,12 +26,12 @@ class Config:
     MAIL_PORT = 587
     MAIL_USE_TLS = True
     
-    # HARDCODE THESE FOR TESTING (Replace with your actual details)
-    MAIL_USERNAME = 'ameynitore5543@gmail.com' 
-    MAIL_PASSWORD = 'cbfo qznl lvtw ktfs'  # <-- Paste the 16-char App Password here
     
-    # Gmail often forces the sender to match the authenticated user
-    MAIL_DEFAULT_SENDER = 'ameynitore5543@gmail.com'
+    MAIL_USERNAME = os.environ.get('MAIL_USER') 
+    MAIL_PASSWORD = os.environ.get('MAIL_KEY')
+    
+    
+    MAIL_DEFAULT_SENDER = os.environ.get('MAIL_USER') 
 
 class DevelopmentConfig(Config):
     """Configuration for local development."""
@@ -40,8 +40,7 @@ class DevelopmentConfig(Config):
 class ProductionConfig(Config):
     """Configuration for production deployment."""
     DEBUG = False
-    # In production, ensure we use a robust SQL database (like MySQL) as preferred [cite: 7]
-    # SQLALCHEMY_DATABASE_URI = 'mysql://user:pass@localhost/db_name'
+   
 
 class TestingConfig(Config):
     """Configuration for testing."""

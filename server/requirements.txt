@@ -1,0 +1,37 @@
+# Core Framework
+Flask==3.0.0
+
+# Database & ORM
+Flask-SQLAlchemy==3.1.1
+SQLAlchemy==2.0.23
+
+# Authentication & Security
+Flask-JWT-Extended==4.5.3
+Werkzeug==3.0.1
+
+# Email Handling (for OTP)
+Flask-Mail==0.9.1
+
+# Networking & Utilities
+Flask-CORS==4.0.0
+python-dotenv==1.0.0  # For loading .env files
+
+# Core Framework
+Flask==3.0.0
+
+# Database & ORM
+Flask-SQLAlchemy==3.1.1
+SQLAlchemy==2.0.23
+
+# Authentication & Security
+Flask-JWT-Extended==4.5.3
+Werkzeug==3.0.1
+
+# Email Handling (for OTP)
+Flask-Mail==0.9.1
+
+# Networking & Utilities
+Flask-CORS==4.0.0
+python-dotenv==1.0.0  # For loading .env files
+
+gunicorn==21.2.0
