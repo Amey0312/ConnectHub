@@ -1,77 +1,99 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
 import api from '../utils/api';
-import Navbar from '../components/Navbar';
 
-const EditContact = () => {
-  const { id } = useParams(); // Get contact ID from URL
-  const navigate = useNavigate();
+const EditContact = ({ isOpen, onClose, contact, onUpdate }) => {
   const [formData, setFormData] = useState({ name: '', phone_number: '' });
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
-  // Fetch the specific contact details first
+  // Update form data when the contact prop changes
   useEffect(() => {
-    // Ideally, you'd have a 'get single contact' API, but for now 
-    // we can filter from the main list or pass state. 
-    // To keep it robust, let's fetch all and find the one we need, 
-    // or you can add a GET /contacts/<id> endpoint in backend.
-    // Here is a simple workaround using the existing GET /contacts:
-    const fetchContact = async () => {
-        try {
-            const res = await api.get('/contacts');
-            const contact = res.data.find(c => c.id === parseInt(id));
-            if (contact) {
-                setFormData({ name: contact.name, phone_number: contact.phone_number });
-            } else {
-                setError("Contact not found");
-            }
-        } catch (err) {
-            setError("Failed to load data");
-        } finally {
-            setLoading(false);
-        }
-    };
-    fetchContact();
-  }, [id]);
+    if (contact) {
+      setFormData({ name: contact.name, phone_number: contact.phone_number });
+      setError(''); // Clear errors when switching contacts
+    }
+  }, [contact]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setLoading(true);
+    setError('');
+
     try {
-      await api.put(`/contacts/${id}`, formData);
-      navigate('/dashboard');
+      await api.put(`/contacts/${contact.id}`, formData);
+      onUpdate(); // Notify parent to refresh the contact list
+      onClose();  // Close the slider
     } catch (err) {
-      setError('Failed to update contact');
+      setError('Failed to update contact. Please try again.');
+    } finally {
+      setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <Navbar />
-      <div className="container mx-auto px-4 py-12 flex justify-center">
-        <div className="w-full max-w-md bg-white p-8 rounded-lg shadow-md">
-          <h2 className="text-2xl font-bold mb-6">Edit Contact</h2>
-          {error && <div className="text-red-600 mb-4">{error}</div>}
-          
-          {!loading && (
-              <form onSubmit={handleSubmit}>
-                <input 
-                  value={formData.name}
-                  onChange={(e) => setFormData({...formData, name: e.target.value})}
-                  className="w-full px-4 py-2 border rounded mb-4"
-                  placeholder="Name"
-                />
-                <input 
-                  value={formData.phone_number}
-                  onChange={(e) => setFormData({...formData, phone_number: e.target.value})}
-                  className="w-full px-4 py-2 border rounded mb-6"
-                  placeholder="Phone"
-                />
-                <button type="submit" className="w-full bg-blue-600 text-white py-2 rounded hover:bg-blue-700">
-                  Update Contact
+    <div className={`fixed h-screen inset-0 z-50 transform transition-transform duration-300 ease-in-out ${isOpen ? 'translate-x-0' : 'translate-x-full'}`}>
+      {/* Backdrop */}
+      <div 
+        className={`absolute inset-0 bg-transparent bg-opacity-20 transition-opacity ${isOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'}`} 
+        onClick={onClose}
+      ></div>
+      
+      {/* Slider Panel */}
+      <div className="absolute right-0 h-full w-full max-w-md bg-white shadow-xl overflow-y-auto">
+        <div className="p-8 h-full">
+            <div className="flex justify-between items-center mb-6">
+                <h2 className="text-2xl font-bold text-gray-800">Edit Contact</h2>
+                <button 
+                    onClick={onClose}
+                    className="text-gray-400 hover:text-gray-600 transition text-2xl"
+                >
+                    &times;
                 </button>
-              </form>
-          )}
+            </div>
+
+            {error && <div className="text-red-700 bg-red-100 p-3 rounded mb-4 text-sm">{error}</div>}
+            
+            <form onSubmit={handleSubmit} className=' flex flex-col justify-between'>
+              <div>
+                <div className="mb-4">
+                    <label className="block text-sm font-medium text-gray-700 mb-1">Contact Name</label>
+                    <input 
+                        value={formData.name}
+                        onChange={(e) => setFormData({...formData, name: e.target.value})}
+                        className="w-full px-4 py-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 focus:outline-none transition"
+                        placeholder="e.g. Alice Smith"
+                        required
+                    />
+                </div>
+                <div className="mb-6">
+                    <label className="block text-sm font-medium text-gray-700 mb-1">Phone Number</label>
+                    <input 
+                        value={formData.phone_number}
+                        onChange={(e) => setFormData({...formData, phone_number: e.target.value})}
+                        className="w-full px-4 py-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 focus:outline-none transition"
+                        placeholder="e.g. 555-0101"
+                        required
+                    />
+                </div>
+              </div>
+
+                <div className="flex gap-3 ">
+                    <button 
+                        type="button" 
+                        onClick={onClose}
+                        className="flex-1 py-2 border border-gray-300 text-gray-700 rounded hover:bg-gray-50 transition"
+                    >
+                        Cancel
+                    </button>
+                    <button 
+                        type="submit" 
+                        disabled={loading}
+                        className={`flex-1 bg-blue-600 text-white py-2 rounded hover:bg-blue-700 transition shadow-sm font-medium ${loading ? 'opacity-70 cursor-not-allowed' : ''}`}
+                    >
+                        {loading ? 'Saving...' : 'Save Changes'}
+                    </button>
+                </div>
+            </form>
         </div>
       </div>
     </div>
